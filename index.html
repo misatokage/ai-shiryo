@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生成AI講座 資料置き場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Fredoka:wght@600;700&display=swap">
+<style>
+/* VOICE everyday, for 5th-6th graders: bright, friendly, very easy to tap
+   IDEA two shelves of numbered clear folders in the classroom, one shelf per series, one folder per lesson
+   PICTURE the folders themselves, large and colourful, each showing how many sheets are inside; tap to open that lesson
+   COLOUR the course slides' own palette: navy ink, cream ground, sunflower yellow, blue for literacy, teal for game-making
+   TYPE Zen Maru Gothic 900 for titles, Fredoka for numbers
+   LAYOUT title over a navy band holding both shelves; lesson sections stacked below by series; folders wrap on phones */
+:root{color-scheme:light dark;--bg:light-dark(#FBF6EE,#141b2e);--ink:light-dark(#1E2A44,#eef0f8);--soft:light-dark(#4A5468,#aab3c9);--card:light-dark(#FFFDF9,#1c2540);--line:light-dark(#E6DED0,#2f3a5c);--navy:#1E2A44;--yel:#F5B83D;--acc:#C0472F;--lit:#2C6DB0;--game:#1B7F76}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin-inline:auto}
+h1,h2,h3{font-weight:900;line-height:1.15;letter-spacing:-.01em;margin:0;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#FBF6EE;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;right:-80px;top:-90px;width:300px;height:300px;border-radius:50%;background:var(--lit);opacity:.9}
+.top::after{content:"";position:absolute;right:150px;top:110px;width:70px;height:70px;border-radius:50%;background:var(--yel)}
+.head{position:relative;z-index:1;margin-bottom:clamp(20px,3vw,32px);max-width:760px}
+.head .badge{display:inline-block;background:var(--yel);color:var(--navy);font-weight:700;font-size:15px;padding:4px 16px;border-radius:999px;margin-bottom:14px}
+.head h1{font-size:clamp(32px,5vw,50px)}
+.head p{margin:10px 0 0;font-size:17px;color:#C9D3E6}
+.shelves{position:relative;z-index:1;display:grid;gap:22px}
+.shelf h2{font-size:18px;font-weight:700;color:#C9D3E6;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.shelf h2 span{background:var(--fc);color:#fff;border-radius:999px;padding:1px 12px;font-size:14px}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.8vw,20px);align-items:end}
+.fold{display:block;text-decoration:none;color:var(--navy);position:relative;padding-top:20px;transition:transform .2s}
+.fold:hover{transform:translateY(-5px)}
+.fold .tab{position:absolute;top:0;left:12%;width:44%;height:28px;border-radius:12px 12px 0 0;background:var(--fc)}
+.fold .body{position:relative;background:var(--fc);border-radius:6px 18px 18px 18px;padding:16px 14px 14px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 7px 0 rgba(0,0,0,.25)}
+.fold .sheet{position:absolute;left:10px;right:16px;top:-8px;height:36px;background:#fff;border-radius:4px;transform:rotate(-2deg)}
+.fold .sheet+.sheet{transform:rotate(2.5deg);top:-4px;left:18px;right:10px}
+.fold .front{position:relative;background:#FBF6EE;border-radius:14px;padding:10px 12px;margin:-4px -4px 0}
+.fold .no{font:700 clamp(22px,2.8vw,30px)/1 "Fredoka","Zen Maru Gothic",sans-serif;color:var(--fc)}
+.fold .ti{display:block;font-weight:700;font-size:14px;line-height:1.4;margin-top:6px;color:var(--navy)}
+.fold .cnt{position:relative;align-self:flex-start;margin-top:10px;background:#fff;border-radius:999px;padding:1px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+.fold.common .front{background:var(--yel)}
+.fold.common .no{color:var(--navy)}
+@media(max-width:700px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div class="head">
+      <span class="badge">ロボ団一宮校</span>
+      <h1>生成AI講座 資料置き場</h1>
+      <p>授業で使うスライドやプリントは、全部ここにあります。AIの使い方を学んで、AIと一緒にゲームを作ろう。</p>
+    </div>
+    <nav class="shelves" id="shelves" aria-label="授業の回"></nav>
+  </div>
+</header>
+
+<style>
+.how{border-bottom:2px dashed var(--line)}
+.how ol{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.how li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.how b{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 18px "Fredoka",sans-serif}
+@media(max-width:700px){.how ol{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band how" aria-label="使いかた">
+  <ol class="wrap">
+    <li><b>1</b><span>上のフォルダから、今日の「第◯回」を選ぶ</span></li>
+    <li><b>2</b><span>見たい資料の「開く」ボタンを押す</span></li>
+    <li><b>3</b><span>スライドは前の授業の復習に、プリントは書き込みに使おう</span></li>
+  </ol>
+</section>
+
+<style>
+.series{display:grid;gap:clamp(20px,3vw,28px);margin-bottom:clamp(36px,5vw,56px)}
+.series>h2{font-size:clamp(26px,3.6vw,36px);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.series>h2 small{font-size:16px;font-weight:700;color:var(--soft)}
+.les{background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden;scroll-margin-top:16px}
+.les>header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:16px clamp(16px,3vw,26px);background:color-mix(in srgb,var(--fc) 14%,var(--card));border-bottom:2px solid var(--line)}
+.les .badge{flex:none;background:var(--fc);color:#fff;font-weight:900;font-size:18px;padding:3px 16px;border-radius:999px;white-space:nowrap}
+.les.common .badge{background:var(--yel);color:var(--navy)}
+.les h3{font-size:clamp(20px,2.6vw,25px);flex:1 1 220px}
+.items{list-style:none;margin:0;padding:4px clamp(10px,2vw,20px)}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 6px;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}
+.ic{width:52px;height:60px;border-radius:6px 16px 6px 6px;display:grid;place-items:end center;padding-bottom:8px;font-size:12px;font-weight:900;color:#fff;background:var(--k)}
+.it .nm{font-weight:700;font-size:18px;line-height:1.4;overflow-wrap:anywhere}
+.it .nt{color:var(--soft);font-size:15px;margin-top:2px}
+.it .nw{display:inline-block;background:var(--acc);color:#fff;font-size:13px;font-weight:900;padding:0 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.open{border:0;font:inherit;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:96px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:900;text-decoration:none;white-space:nowrap}
+.open:hover{background:var(--yel);color:var(--navy)}
+.open.wait,.open.wait:hover{background:var(--line);color:var(--soft);cursor:default}
+.empty{display:flex;gap:14px;align-items:center;padding:20px 10px;color:var(--soft)}
+.empty svg{flex:none}
+@media(max-width:520px){.it{grid-template-columns:auto minmax(0,1fr)}.open{grid-column:1/-1;width:100%}}
+.foot{color:var(--soft);font-size:14px;text-align:center;padding-bottom:40px}
+</style>
+<main class="band">
+  <div class="wrap" id="lessons"></div>
+</main>
+<style>
+.viewer{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#1E2A44}
+.viewer[hidden]{display:none}
+.vbar{display:flex;align-items:center;gap:12px;padding:10px max(3vw,12px);background:#141b2e;color:#FBF6EE}
+.vbar b{flex:1;font-size:17px;overflow-wrap:anywhere}
+.vbar span{font-size:14px;color:#C9D3E6;white-space:nowrap}
+.vbar button{border:0;font:inherit;font-weight:900;min-height:44px;padding:0 20px;border-radius:999px;background:var(--yel);color:#1E2A44;cursor:pointer}
+.vbody{flex:1;overflow:auto;padding:16px 12px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;color:#FBF6EE}
+.vbody canvas{display:block;max-width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.vmsg{margin-top:30vh;font-size:18px;text-align:center}
+</style>
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="vtitle">
+  <div class="vbar"><b id="vtitle"></b><span id="vinfo"></span><button type="button" id="vclose">閉じる</button></div>
+  <div class="vbody" id="vbody"></div>
+</div>
+<p class="foot band">資料が開けないときは、先生に声をかけてね。</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+{
+/* ===== 資料の一覧（ここを書きかえて追加します） =====
+   kind: "pdf"（スライドのPDF） / "print"（プリント）
+   file: files/ フォルダに入れたPDFのファイル名（空なら「準備中」と表示）
+   added: 追加した日 "2026-12-07"（7日間「NEW」マークがつきます） */
+const SERIES = [
+  { id: "lit", name: "生成AIリテラシー", month: "12月", color: "--lit",
+    lessons: [
+      { no: 1, title: "AIってなに？ そのまま信じない", items: [
+        { kind: "pdf", name: "第1回のスライド（PDF）", file: "lit-01-slide.pdf", added: "2026-12-07" } ] },
+      { no: 2, title: "その情報、送ってだいじょうぶ？", items: [
+        { kind: "pdf", name: "第2回のスライド（PDF）", file: "" } ] },
+      { no: 3, title: "AIといっしょに作る、オリジナル生き物図鑑", items: [
+        { kind: "pdf", name: "第3回のスライド（PDF）", file: "" } ] }
+    ],
+    common: [ { kind: "print", name: "12月ワークシート（PDF）", note: "生成AIリテラシーの回で使うプリント", file: "" } ] },
+  { id: "game", name: "ゲーム制作編", month: "1月", color: "--game",
+    lessons: [
+      { no: 1, title: "作品づくりと著作権・じょうずなAIへの聞き方", items: [
+        { kind: "pdf", name: "第1回のスライド（PDF）", file: "" } ] },
+      { no: 2, title: "Pythonの環境を自分で作ろう", items: [
+        { kind: "pdf", name: "第2回のスライド（PDF）", file: "" } ] },
+      { no: 3, title: "Python基礎ふく習① 順接・変数・分岐", items: [
+        { kind: "pdf", name: "第3回のスライド（PDF）", file: "" } ] }
+    ],
+    common: [ { kind: "print", name: "1月ワークシート（PDF）", note: "ゲーム制作編の回で使うプリント", file: "" } ] }
+];
+
+const KIND = { slide: { label: "スライド", col: "#2C6DB0" }, print: { label: "プリント", col: "#C0472F" }, pdf: { label: "PDF", col: "#6C4BA6" } };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const isNew = d => { if (!d) return false; const [y, m, dd] = d.split("-").map(Number); const t = new Date(y, m - 1, dd); return today >= t && (today - t) / 864e5 <= 7; };
+const href = i => i.file && /^[A-Za-z0-9._-]+\.pdf$/.test(i.file) ? i.file : "";
+
+const folder = (s, key, no, ti, n, common) => `<a class="fold${common ? " common" : ""}" href="#${key}" style="--fc:var(${s.color})">
+  <span class="tab"></span><span class="body">
+  ${n ? '<span class="sheet"></span>' + (n > 1 ? '<span class="sheet"></span>' : '') : ''}
+  <span class="front"><span class="no">${no}</span><span class="ti">${esc(ti)}</span></span>
+  <span class="cnt">${n ? `資料 ${n}個` : '準備中'}</span></span></a>`;
+
+document.getElementById("shelves").innerHTML = SERIES.map(s => `
+  <div class="shelf" style="--fc:var(${s.color})"><h2><span>${esc(s.month)}</span>${esc(s.name)}</h2>
+  <div class="row">${s.lessons.map(l => folder(s, `${s.id}-${l.no}`, `第${l.no}回`, l.title, l.items.filter(i => href(i)).length)).join("")}
+  ${s.common.length ? folder(s, `${s.id}-common`, "プリント", "ワークシート", s.common.filter(i => href(i)).length, true) : ""}</div></div>`).join("");
+
+const emptyIcon = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="8" y="4" width="28" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M16 22h12M22 16v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+const list = items => items.length ? `<ul class="items">${items.map(i => {
+  const k = KIND[i.kind] || KIND.pdf;
+  return `<li class="it"><span class="ic" style="--k:${k.col}">${k.label}</span>
+    <div><div class="nm">${esc(i.name)}${isNew(i.added) ? '<span class="nw">NEW</span>' : ''}</div>${i.note ? `<div class="nt">${esc(i.note)}</div>` : ''}</div>
+    ${href(i) ? `<button type="button" class="open" data-file="${esc(href(i))}" data-name="${esc(i.name)}">開く</button>` : `<span class="open wait">準備中</span>`}</li>`;
+}).join("")}</ul>` : `<div class="empty">${emptyIcon}<span>資料は準備中です。できたらここに載ります。</span></div>`;
+
+const card = (s, key, badge, ti, items, common) => `<section class="les${common ? " common" : ""}" id="${key}" style="--fc:var(${s.color})">
+  <header><span class="badge">${badge}</span><h3>${esc(ti)}</h3></header>${list(items)}</section>`;
+
+document.getElementById("lessons").innerHTML = SERIES.map(s => `
+  <div class="series"><h2>${esc(s.name)}<small>${esc(s.month)}</small></h2>
+  ${s.lessons.map(l => card(s, `${s.id}-${l.no}`, `第${l.no}回`, l.title, l.items)).join("")}
+  ${s.common.length ? card(s, `${s.id}-common`, "プリント", "ワークシート", s.common, true) : ""}</div>`).join("");
+
+const viewer = document.getElementById("viewer"), vbody = document.getElementById("vbody");
+const vtitle = document.getElementById("vtitle"), vinfo = document.getElementById("vinfo");
+let openId = 0, lastBtn = null;
+const msg = t => { vbody.innerHTML = ""; const p = document.createElement("p"); p.className = "vmsg"; p.textContent = t; vbody.append(p); };
+async function openPdf(file, name) {
+  const id = ++openId;
+  viewer.hidden = false; document.body.style.overflow = "hidden";
+  vtitle.textContent = name; vinfo.textContent = ""; msg("読み込み中…");
+  document.getElementById("vclose").focus();
+  try {
+    const lib = window.pdfjsLib;
+    if (!lib) throw new Error("pdf.js");
+    const r = await fetch("files/" + file);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const pdf = await lib.getDocument({ data: await r.arrayBuffer() }).promise;
+    if (id !== openId) return;
+    vbody.innerHTML = ""; vinfo.textContent = `全${pdf.numPages}ページ`;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const page = await pdf.getPage(n);
+      if (id !== openId) return;
+      const w = Math.min(vbody.clientWidth - 24, 1100);
+      const vp = page.getViewport({ scale: w / page.getViewport({ scale: 1 }).width * dpr });
+      const c = document.createElement("canvas");
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height); c.style.width = w + "px";
+      c.setAttribute("aria-label", `${n}ページ目`);
+      vbody.append(c);
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+    }
+  } catch (e) {
+    console.error(e);
+    if (id === openId) msg("資料を開けませんでした。先生に声をかけてね。");
+  }
+}
+function closePdf() { openId++; viewer.hidden = true; vbody.innerHTML = ""; document.body.style.overflow = ""; lastBtn?.focus(); }
+document.getElementById("lessons").addEventListener("click", e => {
+  const b = e.target.closest("button.open[data-file]");
+  if (b) { lastBtn = b; openPdf(b.dataset.file, b.dataset.name); }
+});
+document.getElementById("vclose").addEventListener("click", closePdf);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !viewer.hidden) closePdf(); });
+}
+</script>
+</body>
+</html>
