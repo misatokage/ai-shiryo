@@ -40,7 +40,7 @@ a{color:inherit}
 .shelves{position:relative;z-index:1;display:grid;gap:22px}
 .shelf h2{font-size:18px;font-weight:700;color:#C9D3E6;margin-bottom:10px;display:flex;gap:10px;align-items:center}
 .shelf h2 span{background:var(--fc);color:#fff;border-radius:999px;padding:1px 12px;font-size:14px}
-.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.8vw,20px);align-items:end}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.8vw,20px);align-items:end}
 .fold{display:block;text-decoration:none;color:var(--navy);position:relative;padding-top:20px;transition:transform .2s}
 .fold:hover{transform:translateY(-5px)}
 .fold .tab{position:absolute;top:0;left:12%;width:44%;height:28px;border-radius:12px 12px 0 0;background:var(--fc)}
@@ -225,8 +225,7 @@ const folder = (s, key, no, ti, n, common, unit = "資料") => `<a class="fold${
 
 document.getElementById("shelves").innerHTML = SERIES.map(s => `
   <div class="shelf" style="--fc:var(${s.color})"><h2><span>${esc(s.month)}</span>${esc(s.name)}</h2>
-  <div class="row">${s.lessons.map(l => folder(s, `${s.id}-${l.no}`, `第${l.no}回`, l.title, l.items.filter(i => href(i)).length)).join("")}
-  ${folder(s, `${s.id}-quiz`, "クイズ", "復習クイズ", s.lessons.filter(l => QUIZ[`${s.id}-${l.no}`]).length, true, "クイズ")}</div></div>`).join("");
+  <div class="row">${s.lessons.map(l => folder(s, `${s.id}-${l.no}`, `第${l.no}回`, l.title, l.items.filter(i => href(i)).length + (QUIZ[`${s.id}-${l.no}`] ? 1 : 0))).join("")}</div></div>`).join("");
 
 const emptyIcon = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="8" y="4" width="28" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M16 22h12M22 16v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 const list = items => items.length ? `<ul class="items">${items.map(i => {
@@ -241,8 +240,7 @@ const card = (s, key, badge, ti, items, common) => `<section class="les${common 
 
 document.getElementById("lessons").innerHTML = SERIES.map(s => `
   <div class="series"><h2>${esc(s.name)}<small>${esc(s.month)}</small></h2>
-  ${s.lessons.map(l => card(s, `${s.id}-${l.no}`, `第${l.no}回`, l.title, QUIZ[`${s.id}-${l.no}`] ? [...l.items, { kind: "quiz", key: `${s.id}-${l.no}`, name: `第${l.no}回のクイズ`, note: `スライドの内容から全${QUIZ[`${s.id}-${l.no}`].length}問。答えたらすぐに解説が出るよ` }] : l.items)).join("")}
-  ${card(s, `${s.id}-quiz`, "クイズ", "復習クイズ", s.lessons.map(l => ({ kind: "quiz", key: `${s.id}-${l.no}`, name: `第${l.no}回のクイズ`, note: QUIZ[`${s.id}-${l.no}`] ? `全${QUIZ[`${s.id}-${l.no}`].length}問 ｜ ${l.title}` : l.title })), true)}</div>`).join("");
+  ${s.lessons.map(l => card(s, `${s.id}-${l.no}`, `第${l.no}回`, l.title, [...l.items, { kind: "quiz", key: `${s.id}-${l.no}`, name: `第${l.no}回のクイズ`, note: QUIZ[`${s.id}-${l.no}`] ? `スライドの内容から全${QUIZ[`${s.id}-${l.no}`].length}問。答えたらすぐに解説が出るよ` : "" }])).join("")}</div>`).join("");
 
 const viewer = document.getElementById("viewer"), vbody = document.getElementById("vbody");
 const vtitle = document.getElementById("vtitle"), vinfo = document.getElementById("vinfo");
