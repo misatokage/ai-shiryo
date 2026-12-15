@@ -102,7 +102,10 @@ a{color:inherit}
 .open.wait,.open.wait:hover{background:var(--line);color:var(--soft);cursor:default}
 .empty{display:flex;gap:14px;align-items:center;padding:20px 10px;color:var(--soft)}
 .empty svg{flex:none}
-@media(max-width:520px){.it{grid-template-columns:auto minmax(0,1fr)}.open{grid-column:1/-1;width:100%}}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.open.qbtn{background:var(--acc);color:#fff}
+.open.qbtn:hover{background:var(--yel);color:var(--navy)}
+@media(max-width:520px){.it{grid-template-columns:auto minmax(0,1fr)}.btns{grid-column:1/-1}.btns .open{flex:1}}
 .foot{color:var(--soft);font-size:14px;text-align:center;padding-bottom:40px}
 </style>
 <main class="band">
@@ -230,7 +233,7 @@ const list = items => items.length ? `<ul class="items">${items.map(i => {
   const k = KIND[i.kind] || KIND.pdf;
   return `<li class="it"><span class="ic" style="--k:${k.col}">${k.label}</span>
     <div><div class="nm">${esc(i.name)}${isNew(i.added) ? '<span class="nw">NEW</span>' : ''}</div>${i.note ? `<div class="nt">${esc(i.note)}</div>` : ''}</div>
-    ${i.kind === "quiz" ? (QUIZ[i.key] ? `<button type="button" class="open" data-quiz="${esc(i.key)}" data-name="${esc(i.name)}">挑戦する</button>` : `<span class="open wait">準備中</span>`) : href(i) ? `<button type="button" class="open" data-file="${esc(href(i))}" data-name="${esc(i.name)}">開く</button>` : `<span class="open wait">準備中</span>`}</li>`;
+    <div class="btns">${i.kind === "quiz" ? (QUIZ[i.key] ? `<button type="button" class="open" data-quiz="${esc(i.key)}" data-name="${esc(i.name)}">挑戦する</button>` : `<span class="open wait">準備中</span>`) : href(i) ? `<button type="button" class="open" data-file="${esc(href(i))}" data-name="${esc(i.name)}">開く</button>` : `<span class="open wait">準備中</span>`}${i.quizKey && QUIZ[i.quizKey] ? `<button type="button" class="open qbtn" data-quiz="${esc(i.quizKey)}" data-name="${esc(i.quizName)}">今日のクイズ</button>` : ""}</div></li>`;
 }).join("")}</ul>` : `<div class="empty">${emptyIcon}<span>資料は準備中です。できたらここに載ります。</span></div>`;
 
 const card = (s, key, badge, ti, items, common) => `<section class="les${common ? " common" : ""}" id="${key}" style="--fc:var(${s.color})">
@@ -238,7 +241,7 @@ const card = (s, key, badge, ti, items, common) => `<section class="les${common 
 
 document.getElementById("lessons").innerHTML = SERIES.map(s => `
   <div class="series"><h2>${esc(s.name)}<small>${esc(s.month)}</small></h2>
-  ${s.lessons.map(l => card(s, `${s.id}-${l.no}`, `第${l.no}回`, l.title, l.items)).join("")}
+  ${s.lessons.map(l => card(s, `${s.id}-${l.no}`, `第${l.no}回`, l.title, l.items.map(i => i.kind === "pdf" ? { ...i, quizKey: `${s.id}-${l.no}`, quizName: `第${l.no}回のクイズ` } : i))).join("")}
   ${card(s, `${s.id}-quiz`, "クイズ", "復習クイズ", s.lessons.map(l => ({ kind: "quiz", key: `${s.id}-${l.no}`, name: `第${l.no}回のクイズ`, note: QUIZ[`${s.id}-${l.no}`] ? `全${QUIZ[`${s.id}-${l.no}`].length}問 ｜ ${l.title}` : l.title })), true)}</div>`).join("");
 
 const viewer = document.getElementById("viewer"), vbody = document.getElementById("vbody");
