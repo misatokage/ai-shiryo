@@ -60,7 +60,7 @@ a{color:inherit}
     <div class="head">
       <span class="badge">ロボ団一宮校</span>
       <h1>生成AI講座 資料置き場</h1>
-      <p>授業で使うスライドやプリントは、全部ここにあります。AIの使い方を学んで、AIと一緒にゲームを作ろう。</p>
+      <p>授業で使うスライドと復習クイズは、全部ここにあります。AIの使い方を学んで、AIと一緒にゲームを作ろう。</p>
     </div>
     <nav class="shelves" id="shelves" aria-label="授業の回"></nav>
   </div>
@@ -77,7 +77,7 @@ a{color:inherit}
   <ol class="wrap">
     <li><b>1</b><span>上のフォルダから、今日の「第◯回」を選ぶ</span></li>
     <li><b>2</b><span>見たい資料の「開く」ボタンを押す</span></li>
-    <li><b>3</b><span>スライドは前の授業の復習に、プリントは書き込みに使おう</span></li>
+    <li><b>3</b><span>スライドを見返したら、復習クイズにチャレンジしよう</span></li>
   </ol>
 </section>
 
@@ -123,6 +123,39 @@ a{color:inherit}
   <div class="vbar"><b id="vtitle"></b><span id="vinfo"></span><button type="button" id="vclose">閉じる</button></div>
   <div class="vbody" id="vbody"></div>
 </div>
+<style>
+.qwrap{background:var(--bg)}
+.qbar{display:flex;align-items:center;gap:12px;padding:10px max(3vw,12px);background:var(--navy);color:#FBF6EE}
+.qbar b{flex:1;font-size:17px}
+.qbar span{font:700 16px "Fredoka","Zen Maru Gothic",sans-serif;color:#C9D3E6;white-space:nowrap}
+.qbar button{border:0;font:inherit;font-weight:900;min-height:44px;padding:0 20px;border-radius:999px;background:var(--yel);color:#1E2A44;cursor:pointer}
+.qbody{flex:1;overflow:auto;padding:clamp(16px,4vw,40px) 14px 40px;display:flex;justify-content:center;align-items:flex-start}
+.qcard{width:100%;max-width:720px;background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(18px,4vw,32px)}
+.qno{display:inline-block;background:var(--acc);color:#fff;font:700 20px "Fredoka",sans-serif;padding:2px 16px;border-radius:999px}
+.qq{font-size:clamp(19px,2.6vw,24px);font-weight:900;line-height:1.5;margin:12px 0 18px}
+.qch{display:grid;gap:12px}
+.qc{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:58px;padding:10px 16px;border:2px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.qc:hover:not(:disabled){border-color:var(--ink)}
+.qc b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 17px "Fredoka",sans-serif}
+.qc:disabled{cursor:default;opacity:.55}
+.qc.right{opacity:1;border-color:#1B7F76;background:color-mix(in srgb,#1B7F76 16%,var(--card))}
+.qc.right b{background:#1B7F76;color:#fff}
+.qc.wrong{opacity:1;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.qc.wrong b{background:var(--acc);color:#fff}
+.qres{font-size:24px;font-weight:900;margin:20px 0 4px}
+.qres.ok{color:#1B7F76}.qres.ng{color:var(--acc)}
+.qexp{margin:0 0 18px;color:var(--soft);font-size:16px}
+.qnext{border:0;font:inherit;font-weight:900;min-height:50px;padding:0 28px;border-radius:999px;background:var(--ink);color:var(--bg);cursor:pointer}
+.qnext.sub{background:var(--line);color:var(--ink)}
+.qend{text-align:center}
+.qbig{font:700 64px/1 "Fredoka",sans-serif;color:var(--acc);margin:10px 0}
+.qbig small{font:900 20px "Zen Maru Gothic",sans-serif;color:var(--ink)}
+.qend-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+</style>
+<div class="viewer qwrap" id="quiz" hidden role="dialog" aria-modal="true" aria-labelledby="qtitle">
+  <div class="qbar"><b id="qtitle"></b><span id="qinfo"></span><button type="button" id="qclose">閉じる</button></div>
+  <div class="qbody" id="qbody"></div>
+</div>
 <p class="foot band">資料が開けないときは、先生に声をかけてね。</p>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -130,7 +163,8 @@ a{color:inherit}
 <script>
 {
 /* ===== 資料の一覧（ここを書きかえて追加します） =====
-   kind: "pdf"（スライドのPDF） / "print"（プリント）
+   kind: "pdf"（スライドのPDF）
+   クイズは下の QUIZ に「lit-1」のような名前で書きます（なければ「準備中」）
    file: files/ フォルダに入れたPDFのファイル名（空なら「準備中」と表示）
    added: 追加した日 "2026-12-07"（7日間「NEW」マークがつきます） */
 const SERIES = [
@@ -142,8 +176,8 @@ const SERIES = [
         { kind: "pdf", name: "第2回のスライド（PDF）", file: "lit-02-slide.pdf", added: "2026-12-12" } ] },
       { no: 3, title: "AIといっしょに作る、オリジナル生き物図鑑", items: [
         { kind: "pdf", name: "第3回のスライド（PDF）", file: "" } ] }
-    ],
-    common: [ { kind: "print", name: "12月ワークシート（PDF）", note: "生成AIリテラシーの回で使うプリント", file: "" } ] },
+    ]
+  },
   { id: "game", name: "ゲーム制作編", month: "1月", color: "--game",
     lessons: [
       { no: 1, title: "作品づくりと著作権・じょうずなAIへの聞き方", items: [
@@ -152,33 +186,51 @@ const SERIES = [
         { kind: "pdf", name: "第2回のスライド（PDF）", file: "" } ] },
       { no: 3, title: "Python基礎ふく習① 順接・変数・分岐", items: [
         { kind: "pdf", name: "第3回のスライド（PDF）", file: "" } ] }
-    ],
-    common: [ { kind: "print", name: "1月ワークシート（PDF）", note: "ゲーム制作編の回で使うプリント", file: "" } ] }
+    ]
+  }
 ];
 
-const KIND = { slide: { label: "スライド", col: "#2C6DB0" }, print: { label: "プリント", col: "#C0472F" }, pdf: { label: "PDF", col: "#6C4BA6" } };
+
+/* ===== 復習クイズ（1問 = 問題 q・選択肢 c・正解 a（c の何番目か、0から）・解説 e） ===== */
+const QUIZ = {
+  "lit-1": [
+    { q: "生成AIは、どうやって答えを作っている？", c: ["次に来そうな言葉を予想して、つなげている", "インターネットで正解を1つ調べて、写している", "人が裏で答えを書いている"], a: 0, e: "たくさんの文章から学んだ「よくある続き」を選んでいます。スマホの予測変換を、ものすごくパワーアップしたようなものです。" },
+    { q: "AIの答えについて、正しいのはどれ？", c: ["自信まんまんに答えたら、必ず正しい", "「それらしい」答えだけど、正しいとはかぎらない", "長い答えほど正しい"], a: 1, e: "AIは「それらしい」答えを作る名人。でも「正しい」とはかぎりません。" },
+    { q: "AIがミスしやすい「苦手なこと」はどれ？", c: ["言葉を言いかえる", "アイデアをたくさん出す", "文字や数をかぞえる"], a: 2, e: "文字や数をかぞえるとミスすることがあります。最新のできごとに弱いこともあります。" },
+    { q: "AIが「織田信長は1600年に関ヶ原の戦いで亡くなりました」と答えた。どうする？", c: ["AIが言うのだから、そのまま覚える", "本・辞書・先生でたしかめる", "友だちにすぐ教える"], a: 1, e: "たしかめると、信長が亡くなったのは1582年の本能寺の変。AIの答えは「参考のひとつ」で、最後にたしかめるのは自分です。" },
+    { q: "同じ質問を、新しいチャットでもう一度すると？", c: ["必ずまったく同じ答えになる", "少しちがう答えになることがある", "2回目は答えてくれない"], a: 1, e: "答えは毎回少しずつちがいます。だから、1回の答えをそのまま信じないことが大切です。" }
+  ],
+  "lit-2": [
+    { q: "AIに送ってもだいじょうぶなのはどれ？", c: ["好きな食べ物はラーメン", "〇〇小学校 5年2組", "ゲームのパスワード", "友だちのあだ名とひみつ"], a: 0, e: "学校名・クラス、パスワード、友だちのひみつは個人情報です。まよったら大人に相談しよう。" },
+    { q: "「5年生」「〇〇公園の近く」「サッカークラブ」。この3つについて正しいのは？", c: ["1つ1つは小さいから、全部送ってOK", "名前が入っていないから、個人情報ではない", "組み合わせると「だれか」がわかってしまうことがある"], a: 2, e: "1つ1つは小さな情報でも、つなげると「あの子だ！」とわかってしまうことがあります。" },
+    { q: "写真をAIに送る前に、チェックすることは？", c: ["名札・表札・窓の外の景色・看板がうつっていないか", "写真が明るいかどうかだけ", "何もチェックしなくていい"], a: 0, e: "制服や名札、表札、窓の外の景色、電柱の看板から、学校や家の場所がわかることがあります。すみずみまで見るくせをつけよう。" },
+    { q: "個人情報をうっかり入力してしまった！ まず何をする？", c: ["怒られそうなので、だまっておく", "それ以上送らず、すぐに先生やおうちの人に伝える", "気にせず、そのまま続ける"], a: 1, e: "かくさなくて大丈夫。早く相談することがいちばん大切です。パスワードなら大人と一緒に変えよう。" },
+    { q: "算数の宿題でAIを使うとき、自分の力になる聞き方は？", c: ["「この問題の答えを教えて」", "「答えは言わずに、最初の一歩のヒントだけ教えて」", "「宿題を全部やって」"], a: 1, e: "「AIにやらせる」じゃなく「AIを使って自分で考える」。答えではなく、ヒントを聞こう。" }
+  ]
+};
+const KIND = { slide: { label: "スライド", col: "#2C6DB0" }, quiz: { label: "クイズ", col: "#C0472F" }, pdf: { label: "PDF", col: "#6C4BA6" } };
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const today = new Date(); today.setHours(0, 0, 0, 0);
 const isNew = d => { if (!d) return false; const [y, m, dd] = d.split("-").map(Number); const t = new Date(y, m - 1, dd); return today >= t && (today - t) / 864e5 <= 7; };
 const href = i => i.file && /^[A-Za-z0-9._-]+\.pdf$/.test(i.file) ? i.file : "";
 
-const folder = (s, key, no, ti, n, common) => `<a class="fold${common ? " common" : ""}" href="#${key}" style="--fc:var(${s.color})">
+const folder = (s, key, no, ti, n, common, unit = "資料") => `<a class="fold${common ? " common" : ""}" href="#${key}" style="--fc:var(${s.color})">
   <span class="tab"></span><span class="body">
   ${n ? '<span class="sheet"></span>' + (n > 1 ? '<span class="sheet"></span>' : '') : ''}
   <span class="front"><span class="no">${no}</span><span class="ti">${esc(ti)}</span></span>
-  <span class="cnt">${n ? `資料 ${n}個` : '準備中'}</span></span></a>`;
+  <span class="cnt">${n ? `${unit} ${n}個` : '準備中'}</span></span></a>`;
 
 document.getElementById("shelves").innerHTML = SERIES.map(s => `
   <div class="shelf" style="--fc:var(${s.color})"><h2><span>${esc(s.month)}</span>${esc(s.name)}</h2>
   <div class="row">${s.lessons.map(l => folder(s, `${s.id}-${l.no}`, `第${l.no}回`, l.title, l.items.filter(i => href(i)).length)).join("")}
-  ${s.common.length ? folder(s, `${s.id}-common`, "プリント", "ワークシート", s.common.filter(i => href(i)).length, true) : ""}</div></div>`).join("");
+  ${folder(s, `${s.id}-quiz`, "クイズ", "復習クイズ", s.lessons.filter(l => QUIZ[`${s.id}-${l.no}`]).length, true, "クイズ")}</div></div>`).join("");
 
 const emptyIcon = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="8" y="4" width="28" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M16 22h12M22 16v12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 const list = items => items.length ? `<ul class="items">${items.map(i => {
   const k = KIND[i.kind] || KIND.pdf;
   return `<li class="it"><span class="ic" style="--k:${k.col}">${k.label}</span>
     <div><div class="nm">${esc(i.name)}${isNew(i.added) ? '<span class="nw">NEW</span>' : ''}</div>${i.note ? `<div class="nt">${esc(i.note)}</div>` : ''}</div>
-    ${href(i) ? `<button type="button" class="open" data-file="${esc(href(i))}" data-name="${esc(i.name)}">開く</button>` : `<span class="open wait">準備中</span>`}</li>`;
+    ${i.kind === "quiz" ? (QUIZ[i.key] ? `<button type="button" class="open" data-quiz="${esc(i.key)}" data-name="${esc(i.name)}">挑戦する</button>` : `<span class="open wait">準備中</span>`) : href(i) ? `<button type="button" class="open" data-file="${esc(href(i))}" data-name="${esc(i.name)}">開く</button>` : `<span class="open wait">準備中</span>`}</li>`;
 }).join("")}</ul>` : `<div class="empty">${emptyIcon}<span>資料は準備中です。できたらここに載ります。</span></div>`;
 
 const card = (s, key, badge, ti, items, common) => `<section class="les${common ? " common" : ""}" id="${key}" style="--fc:var(${s.color})">
@@ -187,7 +239,7 @@ const card = (s, key, badge, ti, items, common) => `<section class="les${common 
 document.getElementById("lessons").innerHTML = SERIES.map(s => `
   <div class="series"><h2>${esc(s.name)}<small>${esc(s.month)}</small></h2>
   ${s.lessons.map(l => card(s, `${s.id}-${l.no}`, `第${l.no}回`, l.title, l.items)).join("")}
-  ${s.common.length ? card(s, `${s.id}-common`, "プリント", "ワークシート", s.common, true) : ""}</div>`).join("");
+  ${card(s, `${s.id}-quiz`, "クイズ", "復習クイズ", s.lessons.map(l => ({ kind: "quiz", key: `${s.id}-${l.no}`, name: `第${l.no}回のクイズ`, note: QUIZ[`${s.id}-${l.no}`] ? `全${QUIZ[`${s.id}-${l.no}`].length}問 ｜ ${l.title}` : l.title })), true)}</div>`).join("");
 
 const viewer = document.getElementById("viewer"), vbody = document.getElementById("vbody");
 const vtitle = document.getElementById("vtitle"), vinfo = document.getElementById("vinfo");
@@ -224,12 +276,56 @@ async function openPdf(file, name) {
   }
 }
 function closePdf() { openId++; viewer.hidden = true; vbody.innerHTML = ""; document.body.style.overflow = ""; lastBtn?.focus(); }
+const quiz = document.getElementById("quiz"), qbody = document.getElementById("qbody");
+let qs = [], qi = 0, qscore = 0;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function openQuiz(key, name) {
+  qs = QUIZ[key].map(x => ({ ...x, order: shuffle(x.c.map((_, k) => k)) })); qi = 0; qscore = 0;
+  document.getElementById("qtitle").textContent = name;
+  quiz.hidden = false; document.body.style.overflow = "hidden";
+  showQ();
+}
+function showQ() {
+  const x = qs[qi];
+  document.getElementById("qinfo").textContent = `${qi + 1} / ${qs.length}問`;
+  qbody.innerHTML = `<div class="qcard"><div class="qno">Q${qi + 1}</div><p class="qq">${esc(x.q)}</p>
+    <div class="qch">${x.order.map((k, n) => `<button type="button" class="qc" data-k="${k}"><b>${"ABCD"[n]}</b><span>${esc(x.c[k])}</span></button>`).join("")}</div>
+    <div class="qfb" id="qfb" aria-live="polite"></div></div>`;
+  qbody.querySelector(".qc").focus();
+}
+function answer(btn) {
+  const x = qs[qi], k = +btn.dataset.k, ok = k === x.a;
+  if (ok) qscore++;
+  qbody.querySelectorAll(".qc").forEach(b => { b.disabled = true; if (+b.dataset.k === x.a) b.classList.add("right"); });
+  if (!ok) btn.classList.add("wrong");
+  const last = qi === qs.length - 1;
+  document.getElementById("qfb").innerHTML = `<p class="qres ${ok ? "ok" : "ng"}">${ok ? "せいかい！" : "ざんねん…"}</p><p class="qexp">${esc(x.e)}</p>
+    <button type="button" class="qnext" id="qnext">${last ? "結果を見る" : "次の問題へ"}</button>`;
+  document.getElementById("qnext").focus();
+}
+function result() {
+  const n = qs.length, msg = qscore === n ? "全問せいかい！ すばらしい！" : qscore >= n - 1 ? "あと少し！ よくできました。" : "スライドを見返して、もう一度チャレンジしよう。";
+  document.getElementById("qinfo").textContent = "";
+  qbody.innerHTML = `<div class="qcard qend"><p class="qbig">${qscore}<small> / ${n}問 せいかい</small></p><p class="qq">${msg}</p>
+    <div class="qend-btns"><button type="button" class="qnext" id="qagain">もう一度</button><button type="button" class="qnext sub" id="qback">一覧にもどる</button></div></div>`;
+  document.getElementById("qagain").focus();
+}
+qbody.addEventListener("click", e => {
+  const c = e.target.closest(".qc"); if (c && !c.disabled) return answer(c);
+  if (e.target.id === "qnext") { if (qi < qs.length - 1) { qi++; showQ(); } else result(); }
+  if (e.target.id === "qagain") { qs = qs.map(x => ({ ...x, order: shuffle(x.order) })); qi = 0; qscore = 0; showQ(); }
+  if (e.target.id === "qback") closeQuiz();
+});
+function closeQuiz() { quiz.hidden = true; qbody.innerHTML = ""; document.body.style.overflow = ""; lastBtn?.focus(); }
+document.getElementById("qclose").addEventListener("click", closeQuiz);
 document.getElementById("lessons").addEventListener("click", e => {
   const b = e.target.closest("button.open[data-file]");
   if (b) { lastBtn = b; openPdf(b.dataset.file, b.dataset.name); }
+  const q = e.target.closest("button.open[data-quiz]");
+  if (q) { lastBtn = q; openQuiz(q.dataset.quiz, q.dataset.name); }
 });
 document.getElementById("vclose").addEventListener("click", closePdf);
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !viewer.hidden) closePdf(); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!viewer.hidden) closePdf(); else if (!quiz.hidden) closeQuiz(); });
 }
 </script>
 </body>
