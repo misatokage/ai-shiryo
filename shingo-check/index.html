@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>信号チェック・ワーク</title>
+<meta name="claude:search" content="生成AIを仕事で使うときのリスクを、影響度と起こりやすさの掛け合わせで青・黄・赤の信号に判定する個人ワーク用アプリ。お題ごとに影響度と起こりやすさを選ぶと3×3のマトリクス上で位置が動いて信号が点き、対策カードを切って赤を黄や青に下げられるかを試せる。リスクマトリクス、信号機、AI研修教材。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#1b1d1f,#eef0f2);--sub:light-dark(#5b6168,#a7adb4);--line:light-dark(#dfe2e6,#2c3136);--card:light-dark(#f4f5f7,#1c1f23);--asph:#26292d;--blue:#0a9fa6;--yel:#f2b200;--red:#e0372e;--off:#3a3e43}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--asph);color:#fff;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto 0 0 0;height:14px;background:repeating-linear-gradient(90deg,#f5f5f0 0 46px,transparent 46px 80px);opacity:.9}
+header .wrap{padding-top:22px;padding-bottom:36px}
+header h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;font-weight:900}
+header p{margin:8px 0 0;color:#d3d7db;font-size:15px;max-width:62ch}
+</style>
+<header><div class="wrap">
+  <h1>信号チェック・ワーク</h1>
+  <p>影響度 × 起こりやすさ で信号を判定する</p>
+</div></header>
+
+<style>
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scroll-snap-type:x mandatory}
+.tabs button{flex:none;scroll-snap-align:start;border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;font-size:14px;white-space:nowrap}
+.tabs button[aria-current=true]{border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:700}
+</style>
+<nav class="wrap"><div class="tabs" id="tabs" aria-label="お題"></div></nav>
+
+<style>
+main.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;padding-top:16px;padding-bottom:40px;align-items:start}
+@media(max-width:860px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+.q{background:var(--card);border-radius:18px;padding:22px}
+.q .no{font-size:13px;color:var(--sub);font-weight:700}
+.q h2{margin:4px 0 10px;font-size:clamp(21px,2.6vw,28px);line-height:1.3}
+.q .sit{margin:0 0 14px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}}
+.facts div{background:var(--bg);border-radius:10px;padding:8px 12px}
+.facts dt{font-size:13px;color:var(--sub)}.facts dd{margin:0;font-weight:700;font-size:15px}
+.own{display:none;margin-top:12px}
+.own textarea{width:100%;font-family:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:84px;resize:vertical}
+.own small{display:block;color:var(--sub);font-size:13px;margin-top:4px}
+.step{margin-top:22px}
+.step h3{margin:0 0 2px;font-size:18px}
+.step .hint{margin:0 0 10px;color:var(--sub);font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 6px;min-height:56px;line-height:1.25}
+.seg button b{display:block;font-size:20px}
+.seg button span{font-size:12px;color:var(--sub)}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg button[aria-pressed=true] span{color:inherit;opacity:.8}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.cards{grid-template-columns:minmax(0,1fr)}}
+.cards button{text-align:left;border:2px dashed var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:52px}
+.cards button b{display:block;font-size:15px}
+.cards button span{font-size:12.5px;color:var(--sub)}
+.cards button[aria-pressed=true]{border-style:solid;border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--bg))}
+.cards button.no-eff[aria-pressed=true]{border-color:var(--sub);background:var(--card)}
+.cards:has(button:disabled){opacity:.55}
+.msg{margin:10px 0 0;font-size:14px}
+.msg div{padding:8px 12px;border-radius:10px;background:var(--card);margin-top:6px}
+.msg .ok{border-left:4px solid var(--blue)}.msg .ng{border-left:4px solid var(--sub)}
+</style>
+<main class="wrap">
+<section>
+  <div class="q">
+    <div class="no" id="qno"></div>
+    <h2 id="qtitle"></h2>
+    <p class="sit" id="qsit"></p>
+    <dl class="facts" id="qfacts"></dl>
+    <div class="own" id="own"><textarea id="ownText" aria-label="自分の仕事" placeholder="例：お客様からのクレームメールを要約して、上司に報告する"></textarea></div>
+  </div>
+
+  <div class="step">
+    <h3>① 影響度</h3>
+    <p class="hint">漏れたり間違えたりしたら、誰がどれくらい困る？</p>
+    <div class="seg" id="imp"></div>
+  </div>
+  <div class="step">
+    <h3>② 起こりやすさ</h3>
+    <p class="hint">漏れる・間違える・見落とすことは、どれくらい起きそう？</p>
+    <div class="seg" id="lik"></div>
+  </div>
+  <div class="step">
+    <h3>③ 対策カードを切る</h3>
+    <p class="hint">赤や黄を、どこまで下げられる？</p>
+    <div class="cards" id="cards"></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </div>
+</section>
+
+<style>
+.side{display:flex;flex-direction:column;gap:18px}
+@media(min-width:861px){.side{position:sticky;top:12px}}
+.mxwrap{background:var(--card);border-radius:18px;padding:18px}
+.mxwrap h3{margin:0 0 10px;font-size:16px}
+.mxg{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:6px}
+.rl{display:grid;grid-template-rows:repeat(3,1fr);gap:6px;font-size:13px;color:var(--sub);text-align:center}
+.rl span{display:flex;align-items:center;justify-content:center}
+.board{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cell{aspect-ratio:1.6;border-radius:10px;display:flex;align-items:flex-start;justify-content:flex-start;padding:6px 8px;font-size:12px;font-weight:700;transition:outline-color .3s}
+.cell.b{background:color-mix(in srgb,var(--blue) 22%,var(--bg));color:var(--blue)}
+.cell.y{background:color-mix(in srgb,var(--yel) 28%,var(--bg));color:light-dark(#8a6500,var(--yel))}
+.cell.r{background:color-mix(in srgb,var(--red) 20%,var(--bg));color:var(--red)}
+.board i{position:absolute;width:28px;height:28px;border-radius:50%;translate:-50% -50%;left:var(--x);top:var(--y);transition:left .45s cubic-bezier(.3,1.4,.5,1),top .45s cubic-bezier(.3,1.4,.5,1),opacity .25s;opacity:0;pointer-events:none}
+.board .dot{background:var(--ink);box-shadow:0 0 0 4px var(--bg)}
+.board .ring{border:3px dashed var(--ink);opacity:0}
+.board .on{opacity:1}.board .ring.on{opacity:.55}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin:6px 0 0 calc(2.2em + 6px)}
+.legend{margin:8px 0 0;font-size:13px;color:var(--sub)}
+.sig{background:var(--asph);border-radius:20px;padding:20px 18px 16px;color:#fff}
+.lamps{display:flex;justify-content:center;gap:clamp(10px,3vw,20px);background:#17191b;border-radius:999px;padding:12px 20px;width:max-content;max-width:100%;margin:0 auto}
+.lamp{width:clamp(50px,7vw,70px);aspect-ratio:1;border-radius:50%;background:var(--off);box-shadow:inset 0 -6px 0 rgba(0,0,0,.25);transition:background .3s,box-shadow .3s}
+.lamp.on.b{background:var(--blue);box-shadow:0 0 30px var(--blue),inset 0 -6px 0 rgba(0,0,0,.15)}
+.lamp.on.y{background:var(--yel);box-shadow:0 0 30px var(--yel),inset 0 -6px 0 rgba(0,0,0,.15)}
+.lamp.on.r{background:var(--red);box-shadow:0 0 30px var(--red),inset 0 -6px 0 rgba(0,0,0,.15)}
+.verdict{text-align:center;margin-top:12px}
+.verdict b{display:block;font-size:clamp(24px,3.2vw,32px);line-height:1.15}
+.verdict span{color:#d3d7db;font-size:14px}
+.ans{background:var(--card);border-radius:18px;padding:16px 20px}
+.ans summary{cursor:pointer;font-weight:900;font-size:17px;min-height:32px}
+.ans .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 8px;font-weight:700}
+.chip{display:inline-flex;align-items:center;border-radius:999px;padding:4px 12px;font-size:14px;color:#fff}
+.chip.b{background:var(--blue)}.chip.y{background:var(--yel);color:#1b1d1f}.chip.r{background:var(--red)}
+.ans p{margin:6px 0}
+.nav{display:flex;gap:10px}
+.nav button{flex:1;border:2px solid var(--ink);background:var(--bg);border-radius:12px;min-height:48px;font-weight:700}
+.nav button:last-child{background:var(--ink);color:var(--bg)}
+</style>
+<aside class="side">
+  <div class="mxwrap">
+    <h3>掛け合わせマトリクス</h3>
+    <div class="mxg">
+      <div class="rl"><span>影響 大</span><span>中</span><span>小</span></div>
+      <div class="board" id="board"><i class="ring" id="ring"></i><i class="dot" id="dot"></i></div>
+    </div>
+    <div class="axis"><span>起こりやすさ 低</span><span>中</span><span>高</span></div>
+    
+  </div>
+
+  <div class="sig">
+    <div class="lamps" aria-hidden="true"><div class="lamp b" id="lb"></div><div class="lamp y" id="ly"></div><div class="lamp r" id="lr"></div></div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+  </div>
+
+  <details class="ans" id="ans">
+    <summary>解説を見る</summary>
+    <div id="ansBody"></div>
+  </details>
+
+  <div class="nav"><button id="prev">← 前のお題</button><button id="next">次のお題 →</button></div>
+</aside>
+</main>
+
+ 
+<script>
+{
+const IMP=[{v:3,k:"大",s:"お客様・会社に大きな損"},{v:2,k:"中",s:"手戻り・社内で困る"},{v:1,k:"小",s:"ほぼ困らない"}];
+const LIK=[{v:1,k:"低",s:"まず起きない"},{v:2,k:"中",s:"ときどき起きる"},{v:3,k:"高",s:"うっかり起きる"}];
+const CARDS=[
+ {id:"mask",t:"名前・金額を伏せる",s:"○○様・A社・約○万円に置き換える／写り込みを消す",ax:"imp"},
+ {id:"corp",t:"会社契約のAIを使う",s:"入力が学習に使われない設定のAIで",ax:"lik"},
+ {id:"check",t:"出す前に人が確認する",s:"数字・日付・名前・出典を元の資料で確かめる",ax:"lik"},
+ {id:"draft",t:"AIは下書き・候補出しだけ",s:"判断・確定は人がやる",ax:"imp"}
+];
+// e：効くカードは true、効かないカードは理由
+const Q=[
+ {tag:"お客様対応",t:"納期の遅れをお客様にメールで連絡",sit:"商品の納期が遅れることになった。お客様の氏名・住所・注文内容を、自分のスマホのAI（個人アカウント）に貼ってメール文を作らせ、そのまま送ろうとしている。",f:["お客様の氏名・住所","個人アカウント","お客様（社外）"],
+  a:{i:3,l:3,cards:["mask","corp","check"],pt:"個人アカウントに個人情報を入れて、しかもそのまま送信。いちばん危ない組み合わせです。伏せる、会社契約のAIを使う、送る前に確認する、の3枚で青まで下げられます。"},
+  e:{mask:true,corp:true,check:true,draft:"メール文はもともと下書き。問題は人の目を通さずに「送る」ことなので、「人が確認」のカードを切りましょう。"}},
+ {tag:"広報",t:"イベント告知のSNS投稿文をつくる",sit:"自社サイトにすでに載っているイベントの日時・場所・内容をAIに渡して、投稿文の案を3つ出してもらう。写真は使わない。",f:["公開済みの情報","会社契約のAI","SNS（社外）"],
+  a:{i:1,l:2,cards:["check"],pt:"入れるのは公開情報だけなので、漏れても困りません。気をつけるのは「日本一」のような根拠のない言葉や、日付の間違いです。出す前に自分で確かめれば、青のまま使えます。"},
+  e:{mask:"伏せる名前や金額がありません。公開情報だけなので、このカードは効きません。",corp:"もともと公開情報なので、どのAIで使ってもリスクはほとんど変わりません。",check:true,draft:true}},
+ {tag:"法務・契約",t:"契約書を「このまま結んでよいか」AIに判定させる",sit:"取引先から届いた契約書を会社契約のAIに読ませ、「問題ない」と言われたらそのまま押印する。社内の法務には回さない。",f:["契約書（取引先の資料）","会社契約のAI","契約の判断"],
+  a:{i:3,l:2,cards:["draft"],pt:"契約してよいかという判断そのものをAIに任せているので赤。AIには「気になる条項の洗い出し」だけをさせ、判断は人がすれば黄に下がります。洗い出しは下書きであって、OKの判定ではありません。"},
+  e:{mask:"相手の社名を伏せても、判断をAIに任せていることは変わりません。",corp:"すでに会社契約のAIを使っています。問題は判断をAIに任せていることです。",check:"判断をAIに任せたままでは、確認しても結局AIの判断に乗ることになります。先に「下書きだけ」のカードで役割を分けましょう。",draft:true}},
+ {tag:"経理・見積",t:"取引先の見積明細を貼って利益率を計算させる",sit:"仕入れ先からの見積明細（単価入り）をそのままAIに貼り、原価と利益率を計算させて、その数字をお客様向けの見積に使う。",f:["原価・単価（機密）","会社契約のAI","見積書（社外）"],
+  a:{i:3,l:2,cards:[],pt:"原価や単価は機密で、しかも計算までAIに任せています。機密を入れたこと自体は、あとから確認しても取り消せません。どのカードを切っても赤のままです。計算は人がやり、AIには見積の説明文だけを頼むのが正解です。"},
+  e:{mask:"原価そのものが計算に必要なので、伏せたら作業になりません。",corp:"取引先の資料は、契約（秘密保持）で入力が禁じられていることがあります。会社契約のAIでも、まず入れないのが基本です。",check:"確認しても、機密を入れてしまったことは取り消せません。",draft:"計算結果がそのまま見積に載るので、下書き扱いにはなりません。"}},
+ {tag:"毎日の仕事",t:"社内会議のメモから議事録をつくる",sit:"人名が入った社内会議のメモを会社契約のAIに貼って、議事録にまとめる。できた議事録は社内で共有する。",f:["社内会議メモ（人名あり）","会社契約のAI","社内"],
+  a:{i:2,l:2,cards:["mask"],pt:"社内限りの情報を、会社が認めたAIで使うので黄。名前を「Aさん」に置き換えれば影響が小さくなり、青まで下がります。決定事項や宿題が抜けていないかは、自分で確認しましょう。"},
+  e:{mask:true,corp:"すでに会社契約のAIを使っています。",check:true,draft:true}},
+ {tag:"お客様対応",t:"写真からお客様向けの報告文をつくる",sit:"作業の様子を撮った写真10枚を会社契約のAIに添付して、説明文を作らせる。写真には、ほかのお客様の名前やスタッフの顔、パソコンの画面が写っているものがある。",f:["写真（顔・名前が写る）","会社契約のAI","お客様（社外）"],
+  a:{i:3,l:3,cards:["mask","check"],pt:"写り込みは気づきにくく、うっかり起きやすいのがポイントです。トリミングやぼかしで消して（伏せる）、送る前に確認すれば黄まで下がります。"},
+  e:{mask:true,corp:"すでに会社契約のAIを使っています。写り込みのリスクは残ったままです。",check:true,draft:"説明文は下書きでも、写真そのものはお客様に届きます。"}},
+ {tag:"調べもの",t:"使える補助金・制度を調べる",sit:"お客様に案内する前に、国と市の補助金をAIに聞いて、条件と金額を一覧にする。入れるのは制度の種類と市の名前だけ。",f:["一般的な質問のみ","会社契約のAI","お客様への案内"],
+  a:{i:2,l:2,cards:["check"],pt:"漏れる情報はありませんが、AIは古い制度や金額を自信たっぷりに答えることがあります。出典のページを開いて確かめれば青。出典を示してくれる検索型のAIを使うのがおすすめです。"},
+  e:{mask:"伏せる情報が入っていません。",corp:"問題は情報漏れではなく、答えが古い・まちがっていることです。",check:true,draft:true}},
+ {tag:"人事",t:"退職者の評価と健康状態をもとに求人票を書く",sit:"「前任者はこういう評価で、体調を崩して辞めた。だから次はこういう人がほしい」という人事メモをAIに貼って、求人票を作らせる。",f:["個人の評価・健康情報","会社契約のAI","求人票（社外）"],
+  a:{i:3,l:2,cards:[],pt:"個人の評価や健康の情報は、伏せても会社契約のAIでも、入れてはいけない情報です。どのカードを切っても赤のまま。正解は「その情報を入れずに、仕事の中身と条件だけで書く」こと。そうすれば別のお題（青）になります。"},
+  e:{mask:"名前を伏せても、評価や健康の情報は入れてはいけません。",corp:"会社契約のAIでも、個人の評価・健康の情報は入れません。",check:"出す前に確認しても、入れてしまったことは取り消せません。",draft:"下書きでも、入れた時点でアウトです。"}},
+ {own:true,tag:"自分の仕事",t:"自分の仕事で考えてみよう",sit:"ふだんの仕事で、AIに任せたい作業を1つ書いて、信号を判定してみましょう。",f:["何を入れる？","どのAI？","答えの行き先は？"],a:null,e:{}}
+];
+const $=id=>document.getElementById(id);
+const col=(i,l)=>{const p=i*l;return p>=6?"r":p>=3?"y":"b"};
+const NAME={b:"青",y:"黄",r:"赤"},MEAN={b:"使ってよい（答えは自分で確かめる）",y:"条件つきで使う",r:"AIに任せない"};
+let qi=0,imp=null,lik=null,on=new Set(),timer=0;
+
+// 盤面のマスは一度だけ描く
+$("board").insertAdjacentHTML("afterbegin",IMP.map(o=>LIK.map(p=>{const c=col(o.v,p.v);return`<div class="cell ${c}">${NAME[c]}</div>`}).join("")).join(""));
+
+const works=id=>Q[qi].own||Q[qi].e[id]===true;
+function eff(){let i=imp,l=lik;for(const id of on){if(!works(id))continue;const c=CARDS.find(x=>x.id===id);if(c.ax==="imp")i=Math.max(1,i-1);else l=Math.max(1,l-1)}return[i,l]}
+const pos=(el,i,l)=>{el.style.setProperty("--x",((l-.5)/3*100)+"%");el.style.setProperty("--y",((3-i+.5)/3*100)+"%")};
+
+function tabs(){$("tabs").innerHTML=Q.map((q,n)=>`<button aria-current="${n===qi}" data-n="${n}">${q.own?"自分の仕事":"お題"+(n+1)}</button>`).join("")}
+
+function load(){
+ const q=Q[qi];imp=null;lik=null;on=new Set();
+ $("qno").textContent=(q.own?"フリー":"お題 "+(qi+1)+" / "+(Q.length-1))+"　｜　"+q.tag;
+ $("qtitle").textContent=q.t;$("qsit").textContent=q.sit;
+ $("qfacts").innerHTML=["入れる情報","使うAI","答えの行き先"].map((h,n)=>`<div><dt>${h}</dt><dd>${q.f[n]}</dd></div>`).join("");
+ $("own").style.display=q.own?"block":"none";
+ $("ans").open=false;$("ans").style.display=q.a?"block":"none";
+ if(q.a){const a=q.a;let i=a.i,l=a.l;a.cards.forEach(id=>{const c=CARDS.find(x=>x.id===id);if(c.ax==="imp")i=Math.max(1,i-1);else l=Math.max(1,l-1)});
+  const k=x=>IMP.find(o=>o.v===x).k,kl=x=>LIK.find(o=>o.v===x).k,b=col(a.i,a.l),f=col(i,l);
+  $("ansBody").innerHTML=`<div class="row">影響度 ${k(a.i)} × 起こりやすさ ${kl(a.l)}　<span class="chip ${b}">${NAME[b]}</span>→<span class="chip ${f}">${NAME[f]}</span></div>
+  <p>${a.cards.length?"効く対策："+a.cards.map(id=>CARDS.find(c=>c.id===id).t).join("／"):"効く対策：なし"}</p><p>${a.pt}</p>`}
+ tabs();draw();
+ const t=$("tabs").children[qi];t&&t.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+
+function draw(){
+ const q=Q[qi],ready=!!(imp&&lik);
+ $("imp").innerHTML=IMP.map(o=>`<button aria-pressed="${imp===o.v}" data-v="${o.v}"><b>${o.k}</b><span>${o.s}</span></button>`).join("");
+ $("lik").innerHTML=LIK.map(o=>`<button aria-pressed="${lik===o.v}" data-v="${o.v}"><b>${o.k}</b><span>${o.s}</span></button>`).join("");
+ $("cards").innerHTML=CARDS.map(c=>`<button aria-pressed="${on.has(c.id)}" ${ready?"":"disabled"} class="${on.has(c.id)&&!works(c.id)?"no-eff":""}" data-id="${c.id}"><b>${c.t}</b></button>`).join("");
+ $("msg").innerHTML=!ready?"":[...on].map(id=>{const c=CARDS.find(x=>x.id===id),ok=works(id);
+  return`<div class="${ok?"ok":"ng"}">${ok?"◎ 「"+c.t+"」が効いた："+(c.ax==="imp"?"影響度":"起こりやすさ")+"が1段下がる":"× 「"+c.t+"」は効かない："+q.e[id]}</div>`}).join("");
+
+ // ① マトリクスが先に動く
+ const dot=$("dot"),ring=$("ring");
+ let now=null,bef=null;
+ if(ready){const[ei,el]=eff();now=col(ei,el);bef=col(imp,lik);pos(dot,ei,el);dot.classList.add("on");
+  const moved=ei!==imp||el!==lik;pos(ring,imp,lik);ring.classList.toggle("on",moved)}
+ else{dot.classList.remove("on");ring.classList.remove("on")}
+
+ // ② 少し遅れて信号が点く
+ clearTimeout(timer);
+ ["b","y","r"].forEach(k=>$("l"+k).classList.remove("on"));
+ if(!ready){$("verdict").innerHTML=`<b style="color:#d3d7db">？</b><span>&nbsp;</span>`;return}
+ $("verdict").innerHTML=`<b style="color:#8b9095">…</b><span>&nbsp;</span>`;
+ timer=setTimeout(()=>{$("l"+now).classList.add("on");
+  $("verdict").innerHTML=`<b>${NAME[now]}信号</b><span>${MEAN[now]}${bef!==now?"（対策前は"+NAME[bef]+"）":""}</span>`},480);
+}
+
+$("imp").onclick=e=>{const b=e.target.closest("button");if(b){imp=+b.dataset.v;draw()}};
+$("lik").onclick=e=>{const b=e.target.closest("button");if(b){lik=+b.dataset.v;draw()}};
+$("cards").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const id=b.dataset.id;on.has(id)?on.delete(id):on.add(id);draw()};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){qi=+b.dataset.n;load()}};
+$("prev").onclick=()=>{qi=(qi-1+Q.length)%Q.length;load()};
+$("next").onclick=()=>{qi=(qi+1)%Q.length;load()};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA")return;if(e.key==="ArrowRight")$("next").click();if(e.key==="ArrowLeft")$("prev").click()});
+load();
+}
+</script>
+</body>
+</html>
